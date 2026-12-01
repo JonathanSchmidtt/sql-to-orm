@@ -1,4 +1,4 @@
-from sqlalchemy import create_engine, select
+from sqlalchemy import create_engine, select, func, desc
 from sqlalchemy.orm import Session
 from datetime import datetime
 from orm import Track, Album, Customer, Invoice, InvoiceItem
@@ -20,3 +20,28 @@ with Session(engine) as session:
 
     for row in results:
         print(row)
+
+
+with Session(engine) as session:
+    #2 query
+    with Session(engine) as session:
+        stmt = (
+            select(
+                Customer.FirstName,
+                Customer.LastName,
+                Customer.Email,
+                func.sum(Invoice.Total).label("total"),
+            )
+            .join(Customer.invoices)
+            .group_by(
+                Customer.CustomerId,
+                Customer.FirstName,
+                Customer.LastName,
+                Customer.Email,
+            )
+            .order_by(desc("total"))
+            .limit(10)
+        )
+        results = session.execute(stmt).all()
+        for row in results:
+            print(row)
